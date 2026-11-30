@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Award, ExternalLink, FileText, X } from 'lucide-react';
 import { resolveAssetUrl } from '../lib/supabase';
 import { getFlagComponent } from '../lib/flags';
+import { SectionHeading } from './SectionHeading';
 
 function isImageUrl(url) {
 	if (!url) return false;
@@ -17,9 +18,12 @@ export function LanguagesList({ title, languages, labels = {} }) {
 
 	return (
 		<div className='mt-10'>
-			<h3 className='mb-4 text-sm font-semibold uppercase tracking-widest text-text-muted'>
-				{title}
-			</h3>
+			<SectionHeading
+				title={title}
+				count={languages.length}
+				level={3}
+				className='mb-4 text-sm font-semibold uppercase tracking-widest text-text-muted'
+			/>
 			<ul className='flex flex-wrap gap-4'>
 				{languages.map((language) => {
 					const resolvedFile = resolveAssetUrl(

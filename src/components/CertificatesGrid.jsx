@@ -1,30 +1,44 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { CertificateCard } from './CertificateCard';
+import { HorizontalCarousel } from './HorizontalCarousel';
 
-export function CertificatesGrid({ certificates, labels }) {
+export function CertificatesGrid({
+	certificates,
+	labels,
+	previousLabel,
+	nextLabel,
+}) {
 	const [preview, setPreview] = useState(null);
-
-	if (!certificates || certificates.length === 0) {
-		return (
-			<div className='rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-muted'>
-				{labels.empty}
-			</div>
-		);
-	}
+	const visibleCertificates = certificates || [];
 
 	return (
 		<>
-			<div className='grid gap-6 md:grid-cols-2 lg:grid-cols-3'>
-				{certificates.map((cert) => (
-					<CertificateCard
+			<HorizontalCarousel
+				title={labels.title}
+				label={labels.title}
+				itemCount={visibleCertificates.length}
+				previousLabel={previousLabel}
+				nextLabel={nextLabel}
+			>
+				{visibleCertificates.map((cert) => (
+					<div
 						key={cert.id}
-						{...cert}
-						labels={labels}
-						onPreviewImage={setPreview}
-					/>
+						className='w-[min(100%,24rem)] shrink-0 snap-start'
+					>
+						<CertificateCard
+							{...cert}
+							labels={labels}
+							onPreviewImage={setPreview}
+						/>
+					</div>
 				))}
-			</div>
+			</HorizontalCarousel>
+			{visibleCertificates.length === 0 && (
+				<div className='rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-muted'>
+					{labels.empty}
+				</div>
+			)}
 
 			{preview && (
 				<div

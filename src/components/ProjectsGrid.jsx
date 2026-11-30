@@ -1,11 +1,28 @@
 import { ProjectCard } from './ProjectCard';
+import { HorizontalCarousel } from './HorizontalCarousel';
 
-export function ProjectsGrid({ projects }) {
+export function ProjectsGrid({
+	projects,
+	title,
+	previousLabel,
+	nextLabel,
+}) {
 	return (
-		<div className='grid gap-6 md:grid-cols-2'>
+		<HorizontalCarousel
+			title={title}
+			label={title}
+			itemCount={projects.length}
+			previousLabel={previousLabel}
+			nextLabel={nextLabel}
+		>
 			{projects.map((project) => (
-				<ProjectCard key={project.id} {...project} />
+				<div
+					key={project.id}
+					className='w-[min(100%,24rem)] shrink-0 snap-start'
+				>
+					<ProjectCard {...project} />
+				</div>
 			))}
-		</div>
+		</HorizontalCarousel>
 	);
 }

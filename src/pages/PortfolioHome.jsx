@@ -19,6 +19,7 @@ import { ExperienceList } from '../components/ExperienceList';
 import { LanguagesList } from '../components/LanguagesList';
 import { CertificatesGrid } from '../components/CertificatesGrid';
 import { QuickGuide } from '../components/QuickGuide';
+import { SectionHeading } from '../components/SectionHeading';
 
 export default function PortfolioHome() {
 	const { t, lang } = useLanguage();
@@ -164,7 +165,10 @@ export default function PortfolioHome() {
 				id='skills'
 				className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
 			>
-				<h2 className='mb-8 text-2xl font-bold'>{t.skills.title}</h2>
+				<SectionHeading
+					title={t.skills.title}
+					count={skills.filter((skill) => skill.is_visible).length}
+				/>
 				<SkillsGrid
 					skills={skills
 						.filter((skill) => skill.is_visible)
@@ -197,7 +201,10 @@ export default function PortfolioHome() {
 				id='experience'
 				className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
 			>
-				<h2 className='mb-8 text-2xl font-bold'>{t.jobs.title}</h2>
+				<SectionHeading
+					title={t.jobs.title}
+					count={experiences.filter((job) => job.is_visible).length}
+				/>
 				<ExperienceList
 					jobs={experiences
 						.filter((job) => job.is_visible)
@@ -227,8 +234,10 @@ export default function PortfolioHome() {
 				id='projects'
 				className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
 			>
-				<h2 className='mb-8 text-2xl font-bold'>{t.projects.title}</h2>
 				<ProjectsGrid
+					title={t.projects.title}
+					previousLabel={isEs ? 'Anterior' : 'Previous'}
+					nextLabel={isEs ? 'Siguiente' : 'Next'}
 					projects={projects
 						.filter((project) => project.is_visible)
 						.map((project) => ({
@@ -266,10 +275,9 @@ export default function PortfolioHome() {
 				id='certificates'
 				className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
 			>
-				<h2 className='mb-8 text-2xl font-bold'>
-					{t.certificates.title}
-				</h2>
 				<CertificatesGrid
+					previousLabel={isEs ? 'Anterior' : 'Previous'}
+					nextLabel={isEs ? 'Siguiente' : 'Next'}
 					certificates={certificates
 						.filter((cert) => cert.is_visible)
 						.map((cert) => ({
