@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronLeft } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import { resolveAssetUrl } from '../lib/supabase';
 
 // Same expand/collapse shape as ProjectCard below: shows a compact
 // summary (role, organization, dates) by default, and only reveals the
@@ -17,13 +18,15 @@ export function ExperienceCard({
 	isExpanded,
 	onToggleExpand,
 }) {
+	const resolvedImage = resolveAssetUrl(image);
+
 	return (
 		<div className='rounded-2xl border border-border bg-surface p-6'>
 			<div className='flex items-start justify-between gap-4'>
 				<div className='flex items-center gap-4'>
-					{image && (
+					{resolvedImage && (
 						<img
-							src={image}
+							src={resolvedImage}
 							alt={imageAlt}
 							className='h-10 w-auto object-contain'
 						/>

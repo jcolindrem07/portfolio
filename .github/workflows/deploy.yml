@@ -55,6 +55,9 @@ jobs:
             # Runs Vite's production build, producing the static site in ./dist.
             - name: Build
               run: npm run build
+              env:
+                  VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+                  VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
 
             # Packages ./dist into the artifact format GitHub Pages expects.
             - name: Upload artifact
