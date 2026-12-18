@@ -1,10 +1,6 @@
 import { useState } from 'react';
 import {
 	Plus,
-	Pencil,
-	Trash2,
-	Eye,
-	EyeOff,
 	Loader2,
 	X,
 	FileText,
@@ -12,12 +8,16 @@ import {
 	Image as ImageIcon,
 } from 'lucide-react';
 import { resolveAssetUrl, supabase } from '../../lib/supabase';
+import { formatSupabaseError } from '../../lib/portfolioService';
+import { Monogram } from '../Monogram';
 import {
 	BilingualPair,
 	Field,
 	FileUploadField,
 	TextInput,
 } from './AdminFormControls';
+import { AdminSortableList } from './AdminSortableList';
+import { persistTableOrder } from './reorderUtils';
 import { formatTags, parseTags } from './tagUtils';
 
 const EMPTY_CERTIFICATE = {
@@ -94,7 +94,8 @@ export function CertificatesTab({
 				tags: parseTags(form.tagsText || ''),
 			};
 
-			if (form.id) {
+			const isUpdate = Boolean(form.id);
+			if (isUpdate) {
 				const { error } = await supabase
 					.from('certificates')
 					.update(payload)
@@ -108,10 +109,18 @@ export function CertificatesTab({
 			}
 
 			setForm(null);
-			onStatus({ type: 'success', message: labels.common.savedSuccess });
+			onStatus({
+				type: 'success',
+				message: isUpdate
+					? labels.common.updatedSuccess
+					: labels.common.createdSuccess,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
 		}
@@ -124,9 +133,16 @@ export function CertificatesTab({
 				.update({ is_visible: !item.is_visible })
 				.eq('id', item.id);
 			if (error) throw error;
+			onStatus({
+				type: 'success',
+				message: labels.common.visibilityUpdated,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -141,7 +157,23 @@ export function CertificatesTab({
 			onStatus({ type: 'success', message: labels.common.deletedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorder = async (nextItems) => {
+		try {
+			await persistTableOrder('certificates', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -371,90 +403,61 @@ export function CertificatesTab({
 				</form>
 			)}
 
-			{certificates.length === 0 ? (
-				<div className='rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-muted'>
-					{labels.common.noItems}
-				</div>
-			) : (
-				<div className='grid gap-4 md:grid-cols-2 lg:grid-cols-3'>
-					{certificates.map((item) => {
-						const img = resolveAssetUrl(item.image_url);
-						return (
-							<div
-								key={item.id}
-								className={`flex flex-col justify-between gap-3 rounded-2xl border border-border bg-surface p-5 ${
-									!item.is_visible ? 'opacity-60' : ''
-								}`}
-							>
-								<div className='flex flex-col gap-2'>
-									{img && (
-										<img
-											src={img}
-											alt={item.title_en}
-											className='aspect-video w-full rounded-lg bg-bg object-cover'
-										/>
-									)}
-									<h3 className='font-bold'>
-										{lang === 'es'
-											? item.title_es
-											: item.title_en}
-									</h3>
-									<p className='text-sm text-text-muted'>
-										{lang === 'es'
-											? item.issuer_es
-											: item.issuer_en}
-									</p>
-									<div className='flex flex-wrap gap-2 pt-1 text-xs text-text-muted'>
-										{item.image_url && (
-											<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2.5 py-1'>
-												<ImageIcon size={12} /> Image
-											</span>
-										)}
-										{item.pdf_url && (
-											<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2.5 py-1'>
-												<FileText size={12} /> PDF
-											</span>
-										)}
-										{item.credential_url && (
-											<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2.5 py-1'>
-												<ExternalLink size={12} /> Link
-											</span>
-										)}
-									</div>
+			<AdminSortableList
+				items={certificates}
+				onReorder={handleReorder}
+				onToggleVisibility={toggleVisibility}
+				onEdit={openEdit}
+				onDelete={handleDelete}
+				labels={labels.common}
+				renderRowContent={(item) => {
+					const img = resolveAssetUrl(item.image_url);
+					return (
+						<div className='flex min-w-0 items-center gap-3'>
+							{img ? (
+								<img
+									src={img}
+									alt={item.title_en}
+									className='h-12 w-16 shrink-0 rounded-lg bg-bg object-cover'
+								/>
+							) : (
+								<div className='flex h-12 w-16 shrink-0 items-center justify-center rounded-lg bg-bg text-text-muted/75'>
+									<Monogram className='h-9 w-9' />
 								</div>
-
-								<div className='flex items-center justify-end gap-1 border-t border-border pt-3'>
-									<button
-										type='button'
-										onClick={() => toggleVisibility(item)}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										{item.is_visible ? (
-											<Eye size={16} />
-										) : (
-											<EyeOff size={16} />
-										)}
-									</button>
-									<button
-										type='button'
-										onClick={() => openEdit(item)}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Pencil size={16} />
-									</button>
-									<button
-										type='button'
-										onClick={() => handleDelete(item.id)}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Trash2 size={16} />
-									</button>
+							)}
+							<div className='min-w-0'>
+								<h3 className='truncate text-sm font-bold'>
+									{lang === 'es'
+										? item.title_es
+										: item.title_en}
+								</h3>
+								<p className='truncate text-xs text-text-muted'>
+									{lang === 'es'
+										? item.issuer_es
+										: item.issuer_en}
+								</p>
+								<div className='mt-1 flex flex-wrap gap-1.5 text-[11px] text-text-muted'>
+									{item.image_url && (
+										<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5'>
+											<ImageIcon size={11} /> Image
+										</span>
+									)}
+									{item.pdf_url && (
+										<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5'>
+											<FileText size={11} /> PDF
+										</span>
+									)}
+									{item.credential_url && (
+										<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5'>
+											<ExternalLink size={11} /> Link
+										</span>
+									)}
 								</div>
 							</div>
-						);
-					})}
-				</div>
-			)}
+						</div>
+					);
+				}}
+			/>
 		</div>
 	);
 }

@@ -2,10 +2,17 @@ import { Mail, Phone } from 'lucide-react';
 import { Github, Linkedin } from '@thesvg/react';
 import { useLanguage } from '../lang/LanguageContext';
 import { usePortfolio } from '../context/portfolioStore';
+import { normalizeSectionVisibility } from '../lib/portfolioService';
+import { Monogram } from './Monogram';
 
-export function Footer() {
+export function Footer({ respectVisibility = true }) {
 	const { lang, t } = useLanguage();
 	const { profile } = usePortfolio();
+
+	const visibility = normalizeSectionVisibility(profile?.section_visibility);
+	if (respectVisibility && !visibility.contact) {
+		return null;
+	}
 
 	const title =
 		(lang === 'es' ? profile?.contact_title_es : profile?.contact_title_en) ||
@@ -19,9 +26,12 @@ export function Footer() {
 			id='contact'
 			className='border-t border-border flex flex-col justify-center gap-7 bg-surface px-6 py-12 text-center md:px-12 md:flex-row'
 		>
-			<div className='flex flex-col'>
-				<h2 className='mb-4 text-2xl font-bold'>{title}</h2>
-				<p className='mb-6 text-text-muted'>{body}</p>
+			<div className='flex flex-col items-center gap-4 md:flex-row md:items-start md:text-left'>
+				<Monogram className='h-14 w-14 shrink-0 text-text' />
+				<div className='flex flex-col'>
+					<h2 className='mb-3 text-2xl font-bold'>{title}</h2>
+					<p className='mb-2 max-w-md text-text-muted'>{body}</p>
+				</div>
 			</div>
 			<div className='flex flex-col justify-center gap-3'>
 				{profile?.email && (

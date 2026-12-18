@@ -8,9 +8,11 @@ export const translations = {
 			about: 'About',
 			skills: 'Technologies',
 			experience: 'Experience',
+			education: 'Education',
 			projects: 'Projects',
 			certificates: 'Certificates',
 			contact: 'Contact',
+			adminPanel: 'Admin Panel',
 		},
 		hero: {
 			role: 'Software Developer',
@@ -33,6 +35,10 @@ export const translations = {
 		},
 		jobs: {
 			title: 'Professional Experience',
+		},
+		education: {
+			title: 'Education',
+			empty: 'No education entries added yet.',
 		},
 		languages: {
 			title: 'Languages',
@@ -77,6 +83,23 @@ export const translations = {
 				'You can switch between dark/light mode and English/Spanish using the buttons in the top-right corner.',
 			dismiss: 'Got it',
 		},
+		toast: {
+			downloadingTitle: 'Download',
+			downloadingResume: 'Downloading resume...',
+			downloadComplete: 'Download started successfully.',
+			downloadFailed: 'Could not download file.',
+		},
+		errors: {
+			dbTitle: 'Database Connection Unsuccessful',
+			dbFallback:
+				'Could not connect to the database. Showing local fallback data.',
+		},
+		notFound: {
+			code: '404',
+			heading: 'Page not found',
+			body: 'The page you are looking for does not exist or may have been moved.',
+			backHome: 'Return to Home',
+		},
 	},
 	es: {
 		resume: 'Curriculum',
@@ -84,9 +107,11 @@ export const translations = {
 			about: 'Sobre mí',
 			skills: 'Tecnologías',
 			experience: 'Experiencia',
+			education: 'Educación',
 			projects: 'Proyectos',
 			certificates: 'Certificados',
 			contact: 'Contacto',
+			adminPanel: 'Panel Admin',
 		},
 		hero: {
 			role: 'Desarrollador de Software',
@@ -109,6 +134,10 @@ export const translations = {
 		},
 		jobs: {
 			title: 'Experiencia laboral',
+		},
+		education: {
+			title: 'Educación',
+			empty: 'Aún no se ha agregado formación académica.',
 		},
 		languages: {
 			title: 'Idiomas',
@@ -152,6 +181,23 @@ export const translations = {
 			message:
 				'Puedes cambiar entre modo oscuro/claro y español/inglés usando los botones en la esquina superior derecha.',
 			dismiss: 'Entendido',
+		},
+		toast: {
+			downloadingTitle: 'Descarga',
+			downloadingResume: 'Descargando currículum...',
+			downloadComplete: 'Descarga iniciada correctamente.',
+			downloadFailed: 'No se pudo descargar el archivo.',
+		},
+		errors: {
+			dbTitle: 'Error de conexión a la base de datos',
+			dbFallback:
+				'No se pudo conectar con la base de datos. Mostrando datos locales de respaldo.',
+		},
+		notFound: {
+			code: '404',
+			heading: 'Página no encontrada',
+			body: 'La página que buscas no existe o pudo haber sido movida.',
+			backHome: 'Volver al inicio',
 		},
 	},
 };

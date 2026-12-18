@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Plus, Pencil, Trash2, Eye, EyeOff, Loader2, X } from 'lucide-react';
+import { Plus, Loader2, X } from 'lucide-react';
 import { resolveAssetUrl, supabase } from '../../lib/supabase';
+import { formatSupabaseError } from '../../lib/portfolioService';
+import { Monogram } from '../Monogram';
 import {
 	BilingualPair,
 	BulletListEditor,
@@ -8,6 +10,8 @@ import {
 	FileUploadField,
 	TextInput,
 } from './AdminFormControls';
+import { AdminSortableList } from './AdminSortableList';
+import { persistTableOrder } from './reorderUtils';
 import { formatTags, parseTags } from './tagUtils';
 
 const EMPTY_EXPERIENCE = {
@@ -88,7 +92,8 @@ export function ExperienceTab({
 				tags: parseTags(form.tagsText || ''),
 			};
 
-			if (form.id) {
+			const isUpdate = Boolean(form.id);
+			if (isUpdate) {
 				const { error } = await supabase
 					.from('experiences')
 					.update(payload)
@@ -102,10 +107,18 @@ export function ExperienceTab({
 			}
 
 			setForm(null);
-			onStatus({ type: 'success', message: labels.common.savedSuccess });
+			onStatus({
+				type: 'success',
+				message: isUpdate
+					? labels.common.updatedSuccess
+					: labels.common.createdSuccess,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
 		}
@@ -118,9 +131,16 @@ export function ExperienceTab({
 				.update({ is_visible: !item.is_visible })
 				.eq('id', item.id);
 			if (error) throw error;
+			onStatus({
+				type: 'success',
+				message: labels.common.visibilityUpdated,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -135,7 +155,23 @@ export function ExperienceTab({
 			onStatus({ type: 'success', message: labels.common.deletedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorder = async (nextItems) => {
+		try {
+			await persistTableOrder('experiences', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -347,96 +383,55 @@ export function ExperienceTab({
 				</form>
 			)}
 
-			{experiences.length === 0 ? (
-				<div className='rounded-2xl border border-border bg-surface p-8 text-center text-sm text-text-muted'>
-					{labels.common.noItems}
-				</div>
-			) : (
-				<div className='flex flex-col gap-4'>
-					{experiences.map((item) => {
-						const img = resolveAssetUrl(item.image_url);
-						return (
-							<div
-								key={item.id}
-								className={`flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-5 sm:flex-row sm:items-center ${
-									!item.is_visible ? 'opacity-60' : ''
-								}`}
-							>
-								<div className='flex items-center gap-4'>
-									{img && (
-										<img
-											src={img}
-											alt={item.title_en}
-											className='h-10 w-10 shrink-0 rounded-lg bg-bg object-contain p-1'
-										/>
-									)}
-									<div>
-										<h3 className='font-bold'>
-											{lang === 'es'
-												? item.title_es
-												: item.title_en}
-										</h3>
-										<p className='text-sm text-text-muted'>
-											{lang === 'es'
-												? item.organization_es
-												: item.organization_en}{' '}
-											·{' '}
-											{lang === 'es'
-												? item.type_es
-												: item.type_en}
-										</p>
-										<p className='text-xs text-text-muted'>
-											#{item.sort_order} ·{' '}
-											{lang === 'es'
-												? item.start_date_es
-												: item.start_date_en}{' '}
-											–{' '}
-											{lang === 'es'
-												? item.end_date_es
-												: item.end_date_en}
-										</p>
-									</div>
-								</div>
-
-								<div className='flex items-center gap-1 self-end sm:self-center'>
-									<button
-										type='button'
-										onClick={() => toggleVisibility(item)}
-										title={
-											item.is_visible
-												? labels.common.visible
-												: labels.common.hidden
-										}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										{item.is_visible ? (
-											<Eye size={16} />
-										) : (
-											<EyeOff size={16} />
-										)}
-									</button>
-									<button
-										type='button'
-										onClick={() => openEdit(item)}
-										title={labels.common.edit}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Pencil size={16} />
-									</button>
-									<button
-										type='button'
-										onClick={() => handleDelete(item.id)}
-										title={labels.common.delete}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Trash2 size={16} />
-									</button>
-								</div>
+			<AdminSortableList
+				items={experiences}
+				onReorder={handleReorder}
+				onToggleVisibility={toggleVisibility}
+				onEdit={openEdit}
+				onDelete={handleDelete}
+				labels={labels.common}
+				renderRowContent={(item) => {
+					const img = resolveAssetUrl(item.image_url);
+					return (
+						<div className='flex min-w-0 items-center gap-3'>
+							{img ? (
+								<img
+									src={img}
+									alt={item.title_en}
+									className='h-10 w-10 shrink-0 rounded-lg bg-bg object-contain p-1'
+								/>
+							) : (
+								<Monogram className='h-10 w-10 shrink-0 text-text-muted/75' />
+							)}
+							<div className='min-w-0'>
+								<h3 className='truncate text-sm font-bold'>
+									{lang === 'es'
+										? item.title_es
+										: item.title_en}
+								</h3>
+								<p className='truncate text-xs text-text-muted'>
+									{lang === 'es'
+										? item.organization_es
+										: item.organization_en}{' '}
+									·{' '}
+									{lang === 'es'
+										? item.type_es
+										: item.type_en}
+								</p>
+								<p className='truncate text-xs text-text-muted'>
+									{lang === 'es'
+										? item.start_date_es
+										: item.start_date_en}{' '}
+									–{' '}
+									{lang === 'es'
+										? item.end_date_es
+										: item.end_date_en}
+								</p>
 							</div>
-						);
-					})}
-				</div>
-			)}
+						</div>
+					);
+				}}
+			/>
 		</div>
 	);
 }

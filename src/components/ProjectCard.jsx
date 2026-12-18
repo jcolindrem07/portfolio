@@ -8,6 +8,7 @@ import {
 	FileText,
 } from 'lucide-react';
 import { resolveAssetUrl } from '../lib/supabase';
+import { Monogram } from './Monogram';
 
 // Falls back to a plain placeholder block when a project has no
 // screenshot yet, instead of rendering a broken <img>.
@@ -48,8 +49,8 @@ export function ProjectCard({
 						loading='lazy'
 					/>
 				) : (
-					<div className='mb-2 flex aspect-video w-full items-center justify-center rounded-lg bg-bg text-xs text-text-muted'>
-						No preview yet
+					<div className='mb-2 flex aspect-video w-full items-center justify-center rounded-lg bg-bg text-text-muted/65'>
+						<Monogram className='h-20 w-20' />
 					</div>
 				)}
 			</Link>

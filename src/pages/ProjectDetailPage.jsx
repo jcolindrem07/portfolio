@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../lang/LanguageContext';
 import { usePortfolio } from '../context/portfolioStore';
+import { useToast } from '../context/toastStore';
 import { resolveAssetUrl } from '../lib/supabase';
+import { downloadWithToast } from '../lib/downloadFile';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 
@@ -83,6 +85,7 @@ export default function ProjectDetailPage() {
 	const { id } = useParams();
 	const { lang, t } = useLanguage();
 	const { projects, profile, loading } = usePortfolio();
+	const toast = useToast();
 	const isEs = lang === 'es';
 
 	const project = projects.find((p) => String(p.id) === String(id));
@@ -435,16 +438,22 @@ export default function ProjectDetailPage() {
 									)}
 								</div>
 							</div>
-							<a
-								href={resolvedDocUrl}
-								target='_blank'
-								rel='noreferrer'
-								download={project.document_name || undefined}
-								className='inline-flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-bg transition hover:bg-accent-hover'
+							<button
+								type='button'
+								onClick={() =>
+									downloadWithToast({
+										url: resolvedDocUrl,
+										filename:
+											project.document_name || 'document',
+										toast,
+										labels: t.toast,
+									})
+								}
+								className='inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-bg transition hover:bg-accent-hover'
 							>
 								<FileDown size={14} />
 								{t.projects.downloadDocument}
-							</a>
+							</button>
 						</div>
 
 						{docKind === 'pdf' && (

@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { Save, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { BilingualPair, Field, TextInput } from './AdminFormControls';
+import { formatSupabaseError } from '../../lib/portfolioService';
+import {
+	BilingualPair,
+	Field,
+	FileUploadField,
+	TextInput,
+} from './AdminFormControls';
 
 export function ProfileAndAboutTab({ profile, labels, onSaved, onStatus }) {
 	const [form, setForm] = useState(profile);
@@ -22,6 +28,9 @@ export function ProfileAndAboutTab({ profile, labels, onSaved, onStatus }) {
 				first_name: form.first_name || '',
 				initials_sm: form.initials_sm || '',
 				initials_full: form.initials_full || '',
+				page_title_en: form.page_title_en || '',
+				page_title_es: form.page_title_es || '',
+				profile_image_url: form.profile_image_url || '',
 				role_en: form.role_en || '',
 				role_es: form.role_es || '',
 				hero_heading_en: form.hero_heading_en || '',
@@ -46,7 +55,10 @@ export function ProfileAndAboutTab({ profile, labels, onSaved, onStatus }) {
 			onStatus({ type: 'success', message: labels.common.savedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
 		}
@@ -90,6 +102,29 @@ export function ProfileAndAboutTab({ profile, labels, onSaved, onStatus }) {
 							onChange={(v) => updateField('initials_full', v)}
 						/>
 					</Field>
+				</div>
+
+				<div className='mt-5 flex flex-col gap-4 border-t border-border pt-5'>
+					<BilingualPair
+						label={labels.profile.pageTitle}
+						enValue={form.page_title_en}
+						esValue={form.page_title_es}
+						onEnChange={(v) => updateField('page_title_en', v)}
+						onEsChange={(v) => updateField('page_title_es', v)}
+					/>
+					<FileUploadField
+						label={labels.profile.profileImage}
+						value={form.profile_image_url}
+						onChange={(v) => updateField('profile_image_url', v)}
+						accept='image/*'
+						folder='profile'
+						maxSizeMB={10}
+						uploadLabel={labels.common.uploadImage}
+						uploadingLabel={labels.common.uploading}
+						onError={(msg) =>
+							onStatus({ type: 'error', message: msg })
+						}
+					/>
 				</div>
 			</section>
 

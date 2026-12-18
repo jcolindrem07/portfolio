@@ -7,10 +7,31 @@ import {
 	INITIALS_FULL,
 	contact_info,
 } from '../assets/data/contact';
-import { skills as staticSkills, languages as staticLanguages } from '../assets/data/skills';
+import {
+	skills as staticSkills,
+	languages as staticLanguages,
+} from '../assets/data/skills';
 import { experience as staticExperience } from '../assets/data/experience';
 import { projects as staticProjects } from '../assets/data/projects';
 import { translations } from '../lang/translations';
+
+export const DEFAULT_SECTION_VISIBILITY = {
+	about: true,
+	skills: true,
+	languages: true,
+	experience: true,
+	education: true,
+	projects: true,
+	certificates: true,
+	contact: true,
+};
+
+export function normalizeSectionVisibility(raw) {
+	return {
+		...DEFAULT_SECTION_VISIBILITY,
+		...(raw && typeof raw === 'object' ? raw : {}),
+	};
+}
 
 export const DEFAULT_PORTFOLIO_DATA = {
 	profile: {
@@ -20,6 +41,9 @@ export const DEFAULT_PORTFOLIO_DATA = {
 		first_name: FIRST_NAME,
 		initials_sm: INITIALS_SM,
 		initials_full: INITIALS_FULL,
+		page_title_en: 'Joseph Colindres | Frontend & Web Developer',
+		page_title_es: 'Joseph Colindres | Desarrollador Frontend y Web',
+		profile_image_url: '',
 		role_en: translations.en.hero.role,
 		role_es: translations.es.hero.role,
 		hero_heading_en: translations.en.hero.heading,
@@ -47,6 +71,7 @@ export const DEFAULT_PORTFOLIO_DATA = {
 		linkedin_url: contact_info.linkedin_url,
 		github_handle: contact_info.github_handle,
 		github_url: contact_info.github_url,
+		section_visibility: DEFAULT_SECTION_VISIBILITY,
 	},
 	skills: staticSkills.map((item, idx) => ({
 		id: `fallback-skill-${item.index}`,
@@ -66,7 +91,12 @@ export const DEFAULT_PORTFOLIO_DATA = {
 		level_es: item.level.es,
 		certificate_file_url: '',
 		certificate_url: '',
-		flag_code: item.name.en === 'Spanish' ? 'ES' : item.name.en === 'English' ? 'US' : '',
+		flag_code:
+			item.name.en === 'Spanish'
+				? 'ES'
+				: item.name.en === 'English'
+					? 'US'
+					: '',
 	})),
 	experiences: staticExperience.map((item, idx) => ({
 		id: `fallback-exp-${item.index}`,
@@ -89,6 +119,7 @@ export const DEFAULT_PORTFOLIO_DATA = {
 		image_alt_es: item.imageAlt?.es || '',
 		tags: item.tags || [],
 	})),
+	education: [],
 	projects: staticProjects.map((item, idx) => ({
 		id: `fallback-proj-${item.index}`,
 		sort_order: idx + 1,
@@ -120,12 +151,73 @@ export const DEFAULT_PORTFOLIO_DATA = {
 	certificates: [],
 };
 
+const DB_TIMEOUT_MS = 10000;
+
+function withTimeout(promise, ms = DB_TIMEOUT_MS) {
+	return new Promise((resolve, reject) => {
+		const timer = setTimeout(() => {
+			reject(
+				new Error(
+					`Database request timed out after ${Math.round(ms / 1000)}s (the Supabase project may be paused or unreachable).`,
+				),
+			);
+		}, ms);
+		Promise.resolve(promise)
+			.then((val) => {
+				clearTimeout(timer);
+				resolve(val);
+			})
+			.catch((err) => {
+				clearTimeout(timer);
+				reject(err);
+			});
+	});
+}
+
+export function formatSupabaseError(err, fallbackTitle = 'Database error') {
+	if (!err) return null;
+	if (typeof err === 'string') {
+		return { message: err, details: '', code: '', hint: '' };
+	}
+
+	const rawMessage = err.message || err.error_description || fallbackTitle;
+	const code = err.code ? String(err.code) : '';
+	const details = err.details ? String(err.details) : '';
+	const hint = err.hint ? String(err.hint) : '';
+
+	const parts = [];
+	if (
+		rawMessage.includes('Failed to fetch') ||
+		rawMessage.includes('NetworkError') ||
+		rawMessage.includes('ERR_NAME_NOT_RESOLVED')
+	) {
+		parts.push(
+			`Network failure reaching Supabase (${rawMessage}). The project may be paused or offline.`,
+		);
+	} else {
+		parts.push(rawMessage);
+	}
+	if (code) parts.push(`Code: ${code}`);
+	if (details && details !== rawMessage) parts.push(details);
+	if (hint) parts.push(`Hint: ${hint}`);
+
+	return {
+		message: parts.join(' — '),
+		rawMessage,
+		code,
+		details,
+		hint,
+	};
+}
+
 export async function fetchPortfolioData({ includeHidden = false } = {}) {
 	if (!isSupabaseConfigured || !supabase) {
 		return {
 			data: DEFAULT_PORTFOLIO_DATA,
 			isFallback: true,
-			error: null,
+			error: formatSupabaseError(
+				'Supabase environment variables are missing. Showing local fallback data.',
+			),
 		};
 	}
 
@@ -142,6 +234,10 @@ export async function fetchPortfolioData({ includeHidden = false } = {}) {
 			.from('experiences')
 			.select('*')
 			.order('sort_order', { ascending: true });
+		let educationQuery = supabase
+			.from('education')
+			.select('*')
+			.order('sort_order', { ascending: true });
 		let projectsQuery = supabase
 			.from('projects')
 			.select('*')
@@ -155,6 +251,7 @@ export async function fetchPortfolioData({ includeHidden = false } = {}) {
 			skillsQuery = skillsQuery.eq('is_visible', true);
 			languagesQuery = languagesQuery.eq('is_visible', true);
 			experiencesQuery = experiencesQuery.eq('is_visible', true);
+			educationQuery = educationQuery.eq('is_visible', true);
 			projectsQuery = projectsQuery.eq('is_visible', true);
 			certificatesQuery = certificatesQuery.eq('is_visible', true);
 		}
@@ -164,22 +261,31 @@ export async function fetchPortfolioData({ includeHidden = false } = {}) {
 			skillsRes,
 			languagesRes,
 			experiencesRes,
+			educationRes,
 			projectsRes,
 			certificatesRes,
-		] = await Promise.all([
-			supabase.from('site_profile').select('*').eq('id', 1).maybeSingle(),
-			skillsQuery,
-			languagesQuery,
-			experiencesQuery,
-			projectsQuery,
-			certificatesQuery,
-		]);
+		] = await withTimeout(
+			Promise.all([
+				supabase
+					.from('site_profile')
+					.select('*')
+					.eq('id', 1)
+					.maybeSingle(),
+				skillsQuery,
+				languagesQuery,
+				experiencesQuery,
+				educationQuery,
+				projectsQuery,
+				certificatesQuery,
+			]),
+		);
 
 		const firstError =
 			profileRes.error ||
 			skillsRes.error ||
 			languagesRes.error ||
 			experiencesRes.error ||
+			educationRes.error ||
 			projectsRes.error ||
 			certificatesRes.error;
 
@@ -187,16 +293,27 @@ export async function fetchPortfolioData({ includeHidden = false } = {}) {
 			return {
 				data: DEFAULT_PORTFOLIO_DATA,
 				isFallback: true,
-				error: firstError,
+				error: formatSupabaseError(firstError),
 			};
 		}
 
+		const mergedProfile = profileRes.data
+			? {
+					...DEFAULT_PORTFOLIO_DATA.profile,
+					...profileRes.data,
+					section_visibility: normalizeSectionVisibility(
+						profileRes.data.section_visibility,
+					),
+				}
+			: DEFAULT_PORTFOLIO_DATA.profile;
+
 		return {
 			data: {
-				profile: profileRes.data || DEFAULT_PORTFOLIO_DATA.profile,
+				profile: mergedProfile,
 				skills: skillsRes.data || [],
 				languages: languagesRes.data || [],
 				experiences: experiencesRes.data || [],
+				education: educationRes.data || [],
 				projects: projectsRes.data || [],
 				certificates: certificatesRes.data || [],
 			},
@@ -207,7 +324,7 @@ export async function fetchPortfolioData({ includeHidden = false } = {}) {
 		return {
 			data: DEFAULT_PORTFOLIO_DATA,
 			isFallback: true,
-			error,
+			error: formatSupabaseError(error),
 		};
 	}
 }

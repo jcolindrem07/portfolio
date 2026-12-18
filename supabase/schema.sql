@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS public.site_profile (
 	first_name text NOT NULL DEFAULT '',
 	initials_sm text NOT NULL DEFAULT '',
 	initials_full text NOT NULL DEFAULT '',
+	page_title_en text NOT NULL DEFAULT '',
+	page_title_es text NOT NULL DEFAULT '',
+	profile_image_url text NOT NULL DEFAULT '',
 
 	role_en text NOT NULL DEFAULT '',
 	role_es text NOT NULL DEFAULT '',
@@ -61,10 +64,17 @@ CREATE TABLE IF NOT EXISTS public.site_profile (
 	linkedin_url text NOT NULL DEFAULT '',
 	github_handle text NOT NULL DEFAULT '',
 	github_url text NOT NULL DEFAULT '',
+	section_visibility jsonb NOT NULL DEFAULT '{"about":true,"skills":true,"languages":true,"experience":true,"education":true,"projects":true,"certificates":true,"contact":true}'::jsonb,
 
 	created_at timestamptz NOT NULL DEFAULT timezone('utc', now()),
 	updated_at timestamptz NOT NULL DEFAULT timezone('utc', now())
 );
+
+ALTER TABLE public.site_profile
+	ADD COLUMN IF NOT EXISTS page_title_en text NOT NULL DEFAULT '',
+	ADD COLUMN IF NOT EXISTS page_title_es text NOT NULL DEFAULT '',
+	ADD COLUMN IF NOT EXISTS profile_image_url text NOT NULL DEFAULT '',
+	ADD COLUMN IF NOT EXISTS section_visibility jsonb NOT NULL DEFAULT '{"about":true,"skills":true,"languages":true,"experience":true,"education":true,"projects":true,"certificates":true,"contact":true}'::jsonb;
 
 DROP TRIGGER IF EXISTS trg_site_profile_updated_at ON public.site_profile;
 CREATE TRIGGER trg_site_profile_updated_at
@@ -234,6 +244,45 @@ CREATE TRIGGER trg_certificates_updated_at
 	FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
 -- ----------------------------------------------------------------------------
+-- 7. Education (Academic Studies: High School, University, etc.)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.education (
+	id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+	sort_order integer NOT NULL DEFAULT 0,
+	is_visible boolean NOT NULL DEFAULT true,
+	institution_en text NOT NULL,
+	institution_es text NOT NULL,
+	degree_en text NOT NULL,
+	degree_es text NOT NULL,
+	field_of_study_en text DEFAULT '',
+	field_of_study_es text DEFAULT '',
+	level_en text DEFAULT '',
+	level_es text DEFAULT '',
+	start_date_en text DEFAULT '',
+	start_date_es text DEFAULT '',
+	end_date_en text DEFAULT '',
+	end_date_es text DEFAULT '',
+	status_en text DEFAULT '',
+	status_es text DEFAULT '',
+	location_en text DEFAULT '',
+	location_es text DEFAULT '',
+	description_en text DEFAULT '',
+	description_es text DEFAULT '',
+	highlights_en text[] NOT NULL DEFAULT '{}',
+	highlights_es text[] NOT NULL DEFAULT '{}',
+	image_url text DEFAULT '',
+	image_alt_en text DEFAULT '',
+	image_alt_es text DEFAULT '',
+	created_at timestamptz NOT NULL DEFAULT timezone('utc', now()),
+	updated_at timestamptz NOT NULL DEFAULT timezone('utc', now())
+);
+
+DROP TRIGGER IF EXISTS trg_education_updated_at ON public.education;
+CREATE TRIGGER trg_education_updated_at
+	BEFORE UPDATE ON public.education
+	FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
+
+-- ----------------------------------------------------------------------------
 -- Table Grants & Row Level Security (RLS)
 -- Public (anon): read-only access to visible items + site_profile
 -- Authenticated: full CRUD access (for the registered admin user)
@@ -246,7 +295,8 @@ GRANT SELECT ON TABLE
 	public.languages,
 	public.experiences,
 	public.projects,
-	public.certificates
+	public.certificates,
+	public.education
 TO anon;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
@@ -255,7 +305,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
 	public.languages,
 	public.experiences,
 	public.projects,
-	public.certificates
+	public.certificates,
+	public.education
 TO authenticated;
 
 GRANT ALL ON TABLE
@@ -264,7 +315,8 @@ GRANT ALL ON TABLE
 	public.languages,
 	public.experiences,
 	public.projects,
-	public.certificates
+	public.certificates,
+	public.education
 TO service_role;
 
 ALTER TABLE public.site_profile ENABLE ROW LEVEL SECURITY;
@@ -273,6 +325,7 @@ ALTER TABLE public.languages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.experiences ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.certificates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.education ENABLE ROW LEVEL SECURITY;
 
 -- site_profile policies
 DROP POLICY IF EXISTS "Public read site_profile" ON public.site_profile;
@@ -358,6 +411,20 @@ CREATE POLICY "Authenticated manage certificates"
 	USING (true)
 	WITH CHECK (true);
 
+-- education policies
+DROP POLICY IF EXISTS "Public read visible education" ON public.education;
+CREATE POLICY "Public read visible education"
+	ON public.education FOR SELECT
+	TO anon
+	USING (is_visible = true);
+
+DROP POLICY IF EXISTS "Authenticated manage education" ON public.education;
+CREATE POLICY "Authenticated manage education"
+	ON public.education FOR ALL
+	TO authenticated
+	USING (true)
+	WITH CHECK (true);
+
 -- ----------------------------------------------------------------------------
 -- Storage Bucket for Resumes, Images, Logos & Certificate Attachments
 -- ----------------------------------------------------------------------------
@@ -401,6 +468,9 @@ INSERT INTO public.site_profile (
 	first_name,
 	initials_sm,
 	initials_full,
+	page_title_en,
+	page_title_es,
+	profile_image_url,
 	role_en,
 	role_es,
 	hero_heading_en,
@@ -436,6 +506,9 @@ VALUES (
 	'Joseph',
 	'JC',
 	'JACM',
+	'Joseph Colindres | Frontend & Web Developer',
+	'Joseph Colindres | Desarrollador Frontend y Web',
+	'',
 	'Software Developer',
 	'Desarrollador de Software',
 	'Hi, I''m Joseph Colindres.',
@@ -465,6 +538,12 @@ VALUES (
 	'https://github.com/jcolindrem07'
 )
 ON CONFLICT (id) DO NOTHING;
+
+UPDATE public.site_profile
+SET
+	page_title_en = CASE WHEN COALESCE(page_title_en, '') = '' THEN 'Joseph Colindres | Frontend & Web Developer' ELSE page_title_en END,
+	page_title_es = CASE WHEN COALESCE(page_title_es, '') = '' THEN 'Joseph Colindres | Desarrollador Frontend y Web' ELSE page_title_es END
+WHERE id = 1;
 
 -- Seed Skills (Technologies)
 INSERT INTO public.skills (id, sort_order, is_visible, title_en, title_es, icon)

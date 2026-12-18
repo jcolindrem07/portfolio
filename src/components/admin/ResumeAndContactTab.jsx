@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Save, Loader2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { formatSupabaseError } from '../../lib/portfolioService';
 import {
 	BilingualPair,
 	Field,
@@ -45,7 +46,10 @@ export function ResumeAndContactTab({ profile, labels, onSaved, onStatus }) {
 			onStatus({ type: 'success', message: labels.common.savedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
 		}

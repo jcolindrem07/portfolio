@@ -1,5 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { resolveAssetUrl } from '../lib/supabase';
+import { Monogram } from './Monogram';
 
 // Same expand/collapse shape as ProjectCard below: shows a compact
 // summary (role, organization, dates) by default, and only reveals the
@@ -24,12 +25,14 @@ export function ExperienceCard({
 		<div className='rounded-2xl border border-border bg-surface p-6'>
 			<div className='flex items-start justify-between gap-4'>
 				<div className='flex items-center gap-4'>
-					{resolvedImage && (
+					{resolvedImage ? (
 						<img
 							src={resolvedImage}
 							alt={imageAlt}
 							className='h-10 w-auto object-contain'
 						/>
+					) : (
+						<Monogram className='h-10 w-10 shrink-0 text-text-muted/75' />
 					)}
 					<div>
 						<h3 className='text-lg font-bold'>{title}</h3>

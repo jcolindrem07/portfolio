@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Upload, X, Plus, Trash2, ExternalLink, Loader2 } from 'lucide-react';
 import { resolveAssetUrl, uploadPortfolioFile } from '../../lib/supabase';
+import { useToast } from '../../context/toastStore';
 
 const INPUT_CLASS =
 	'w-full rounded-xl border border-border bg-bg px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted/60 focus:border-accent focus:outline-none transition';
@@ -149,6 +150,7 @@ export function FileUploadField({
 	onError,
 }) {
 	const [uploading, setUploading] = useState(false);
+	const toast = useToast();
 
 	const handleFileChange = async (e) => {
 		const file = e.target.files?.[0];
@@ -160,6 +162,7 @@ export function FileUploadField({
 			});
 			onChange(publicUrl);
 			onUploadMeta?.({ publicUrl, fileName: file.name });
+			toast.success(file.name);
 		} catch (err) {
 			onError?.(err.message || 'Upload failed');
 		} finally {
@@ -256,6 +259,7 @@ export function GalleryUploadField({
 }) {
 	const [uploading, setUploading] = useState(false);
 	const [urlDraft, setUrlDraft] = useState('');
+	const toast = useToast();
 
 	const remaining = Math.max(0, maxCount - images.length);
 
@@ -282,6 +286,9 @@ export function GalleryUploadField({
 					maxSizeMB,
 				});
 				uploadedUrls.push(publicUrl);
+			}
+			if (uploadedUrls.length > 0) {
+				toast.success(`${uploadedUrls.length} photo(s) uploaded.`);
 			}
 		} catch (err) {
 			onError?.(err.message || 'Upload failed');

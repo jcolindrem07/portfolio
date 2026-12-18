@@ -1,5 +1,6 @@
 import { Award, ExternalLink, FileText, Eye } from 'lucide-react';
 import { resolveAssetUrl } from '../lib/supabase';
+import { Monogram } from './Monogram';
 
 export function CertificateCard({
 	title,
@@ -21,7 +22,7 @@ export function CertificateCard({
 
 	return (
 		<div className='flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-6'>
-			{resolvedImage && (
+			{resolvedImage ? (
 				<button
 					type='button'
 					onClick={() =>
@@ -40,6 +41,10 @@ export function CertificateCard({
 						loading='lazy'
 					/>
 				</button>
+			) : (
+				<div className='mb-1 flex aspect-video w-full items-center justify-center rounded-lg border border-border bg-bg text-text-muted/65'>
+					<Monogram className='h-20 w-20' />
+				</div>
 			)}
 
 			<div className='flex items-center gap-2 text-xs font-medium text-text-muted'>

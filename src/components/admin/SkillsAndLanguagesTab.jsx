@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import {
 	Plus,
-	Pencil,
-	Trash2,
-	Eye,
-	EyeOff,
 	Loader2,
 	X,
 	FileText,
 	ExternalLink,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { formatSupabaseError } from '../../lib/portfolioService';
 import { FLAG_OPTIONS, getFlagComponent } from '../../lib/flags';
 import {
 	BilingualPair,
@@ -18,6 +15,8 @@ import {
 	FileUploadField,
 	TextInput,
 } from './AdminFormControls';
+import { AdminSortableList } from './AdminSortableList';
+import { persistTableOrder } from './reorderUtils';
 
 const EMPTY_SKILL = {
 	title_en: '',
@@ -78,7 +77,8 @@ export function SkillsAndLanguagesTab({
 				is_visible: Boolean(skillForm.is_visible),
 			};
 
-			if (skillForm.id) {
+			const isUpdate = Boolean(skillForm.id);
+			if (isUpdate) {
 				const { error } = await supabase
 					.from('skills')
 					.update(payload)
@@ -90,10 +90,18 @@ export function SkillsAndLanguagesTab({
 			}
 
 			setSkillForm(null);
-			onStatus({ type: 'success', message: labels.common.savedSuccess });
+			onStatus({
+				type: 'success',
+				message: isUpdate
+					? labels.common.updatedSuccess
+					: labels.common.createdSuccess,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
 		}
@@ -106,9 +114,16 @@ export function SkillsAndLanguagesTab({
 				.update({ is_visible: !skill.is_visible })
 				.eq('id', skill.id);
 			if (error) throw error;
+			onStatus({
+				type: 'success',
+				message: labels.common.visibilityUpdated,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -123,7 +138,10 @@ export function SkillsAndLanguagesTab({
 			onStatus({ type: 'success', message: labels.common.deletedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -144,7 +162,8 @@ export function SkillsAndLanguagesTab({
 				is_visible: Boolean(langForm.is_visible),
 			};
 
-			if (langForm.id) {
+			const isUpdate = Boolean(langForm.id);
+			if (isUpdate) {
 				const { error } = await supabase
 					.from('languages')
 					.update(payload)
@@ -158,12 +177,40 @@ export function SkillsAndLanguagesTab({
 			}
 
 			setLangForm(null);
-			onStatus({ type: 'success', message: labels.common.savedSuccess });
+			onStatus({
+				type: 'success',
+				message: isUpdate
+					? labels.common.updatedSuccess
+					: labels.common.createdSuccess,
+			});
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		} finally {
 			setSaving(false);
+		}
+	};
+
+	const toggleLanguageVisibility = async (item) => {
+		try {
+			const { error } = await supabase
+				.from('languages')
+				.update({ is_visible: !(item.is_visible !== false) })
+				.eq('id', item.id);
+			if (error) throw error;
+			onStatus({
+				type: 'success',
+				message: labels.common.visibilityUpdated,
+			});
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -178,7 +225,36 @@ export function SkillsAndLanguagesTab({
 			onStatus({ type: 'success', message: labels.common.deletedSuccess });
 			await onSaved();
 		} catch (err) {
-			onStatus({ type: 'error', message: err.message });
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorderSkills = async (nextItems) => {
+		try {
+			await persistTableOrder('skills', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorderLanguages = async (nextItems) => {
+		try {
+			await persistTableOrder('languages', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
 		}
 	};
 
@@ -316,68 +392,33 @@ export function SkillsAndLanguagesTab({
 					</form>
 				)}
 
-				<div className='grid gap-3 sm:grid-cols-2 lg:grid-cols-3'>
-					{skills.map((skill) => (
-						<div
-							key={skill.id}
-							className={`flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 ${
-								!skill.is_visible ? 'opacity-60' : ''
-							}`}
-						>
-							<div className='flex min-w-0 items-center gap-3'>
-								<img
-									src={`https://thesvg.org/icons/${skill.icon}/default.svg`}
-									alt={skill.title_en}
-									className='h-7 w-7 shrink-0'
-								/>
-								<div className='min-w-0'>
-									<p className='truncate text-sm font-bold'>
-										{lang === 'es'
-											? skill.title_es
-											: skill.title_en}
-									</p>
-									<p className='truncate text-xs text-text-muted'>
-										#{skill.sort_order} · {skill.icon}
-									</p>
-								</div>
-							</div>
-							<div className='flex shrink-0 items-center gap-1'>
-								<button
-									type='button'
-									onClick={() => toggleSkillVisibility(skill)}
-									title={
-										skill.is_visible
-											? labels.common.visible
-											: labels.common.hidden
-									}
-									className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-								>
-									{skill.is_visible ? (
-										<Eye size={15} />
-									) : (
-										<EyeOff size={15} />
-									)}
-								</button>
-								<button
-									type='button'
-									onClick={() => setSkillForm(skill)}
-									title={labels.common.edit}
-									className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-								>
-									<Pencil size={15} />
-								</button>
-								<button
-									type='button'
-									onClick={() => deleteSkill(skill.id)}
-									title={labels.common.delete}
-									className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-								>
-									<Trash2 size={15} />
-								</button>
+				<AdminSortableList
+					items={skills}
+					onReorder={handleReorderSkills}
+					onToggleVisibility={toggleSkillVisibility}
+					onEdit={(skill) => setSkillForm(skill)}
+					onDelete={deleteSkill}
+					labels={labels.common}
+					renderRowContent={(skill) => (
+						<div className='flex min-w-0 items-center gap-3'>
+							<img
+								src={`https://thesvg.org/icons/${skill.icon}/default.svg`}
+								alt={skill.title_en}
+								className='h-7 w-7 shrink-0'
+							/>
+							<div className='min-w-0'>
+								<p className='truncate text-sm font-bold'>
+									{lang === 'es'
+										? skill.title_es
+										: skill.title_en}
+								</p>
+								<p className='truncate text-xs text-text-muted'>
+									{skill.icon}
+								</p>
 							</div>
 						</div>
-					))}
-				</div>
+					)}
+				/>
 			</section>
 
 			{/* Spoken Languages */}
@@ -451,7 +492,33 @@ export function SkillsAndLanguagesTab({
 									const SelectedFlag = getFlagComponent(
 										langForm.flag_code,
 									);
-									return (
+									const handleReorderSkills = async (nextItems) => {
+		try {
+			await persistTableOrder('skills', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorderLanguages = async (nextItems) => {
+		try {
+			await persistTableOrder('languages', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	return (
 										<div className='flex items-center gap-2 text-xs text-text-muted'>
 											{SelectedFlag ? (
 												<>
@@ -502,7 +569,33 @@ export function SkillsAndLanguagesTab({
 								{FLAG_OPTIONS.filter((opt) => {
 									const q = flagSearch.trim().toLowerCase();
 									if (!q) return true;
-									return (
+									const handleReorderSkills = async (nextItems) => {
+		try {
+			await persistTableOrder('skills', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorderLanguages = async (nextItems) => {
+		try {
+			await persistTableOrder('languages', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	return (
 										opt.code.toLowerCase().includes(q) ||
 										opt.labelEn.toLowerCase().includes(q) ||
 										opt.labelEs.toLowerCase().includes(q)
@@ -512,7 +605,33 @@ export function SkillsAndLanguagesTab({
 									const isSelected =
 										(langForm.flag_code || '').toUpperCase() ===
 										opt.code;
-									return (
+									const handleReorderSkills = async (nextItems) => {
+		try {
+			await persistTableOrder('skills', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	const handleReorderLanguages = async (nextItems) => {
+		try {
+			await persistTableOrder('languages', nextItems);
+			onStatus({ type: 'success', message: labels.common.orderUpdated });
+			await onSaved();
+		} catch (err) {
+			onStatus({
+				type: 'error',
+				message: formatSupabaseError(err).message,
+			});
+		}
+	};
+
+	return (
 										<button
 											key={opt.code}
 											type='button'
@@ -632,77 +751,51 @@ export function SkillsAndLanguagesTab({
 					</form>
 				)}
 
-				<div className='grid gap-3 sm:grid-cols-2'>
-					{languages.map((item) => {
+				<AdminSortableList
+					items={languages}
+					onReorder={handleReorderLanguages}
+					onToggleVisibility={toggleLanguageVisibility}
+					onEdit={(item) => {
+						setFlagSearch('');
+						setLangForm(item);
+					}}
+					onDelete={deleteLanguage}
+					labels={labels.common}
+					renderRowContent={(item) => {
 						const FlagIcon = getFlagComponent(item.flag_code);
 						return (
-							<div
-								key={item.id}
-								className={`flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 ${
-									item.is_visible === false
-										? 'opacity-60'
-										: ''
-								}`}
-							>
-								<div className='flex items-center gap-3'>
-									{FlagIcon && (
-										<FlagIcon className='h-6 w-9 shrink-0 rounded-sm border border-border/60 object-cover' />
-									)}
-									<div>
-										<p className='text-sm font-bold'>
-											{lang === 'es'
-												? item.name_es
-												: item.name_en}
-										</p>
-										<p className='text-xs text-text-muted'>
+							<div className='flex min-w-0 items-center gap-3'>
+								{FlagIcon && (
+									<FlagIcon className='h-6 w-9 shrink-0 rounded-sm border border-border/60 object-cover' />
+								)}
+								<div className='min-w-0'>
+									<p className='truncate text-sm font-bold'>
+										{lang === 'es'
+											? item.name_es
+											: item.name_en}
+									</p>
+									<div className='flex flex-wrap items-center gap-2 text-xs text-text-muted'>
+										<span>
 											{lang === 'es'
 												? item.level_es
 												: item.level_en}
-										</p>
-										{(item.certificate_file_url ||
-											item.certificate_url) && (
-											<div className='mt-1.5 flex flex-wrap gap-1.5 text-[11px] text-text-muted'>
-												{item.certificate_file_url && (
-													<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5'>
-														<FileText size={11} />{' '}
-														File
-													</span>
-												)}
-												{item.certificate_url && (
-													<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5'>
-														<ExternalLink
-															size={11}
-														/>{' '}
-														Link
-													</span>
-												)}
-											</div>
+										</span>
+										{item.certificate_file_url && (
+											<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5 text-[11px]'>
+												<FileText size={11} /> File
+											</span>
+										)}
+										{item.certificate_url && (
+											<span className='inline-flex items-center gap-1 rounded-full bg-bg px-2 py-0.5 text-[11px]'>
+												<ExternalLink size={11} /> Link
+											</span>
 										)}
 									</div>
 								</div>
-								<div className='flex items-center gap-1'>
-									<button
-										type='button'
-										onClick={() => {
-											setFlagSearch('');
-											setLangForm(item);
-										}}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Pencil size={15} />
-									</button>
-									<button
-										type='button'
-										onClick={() => deleteLanguage(item.id)}
-										className='rounded-full p-2 text-text-muted transition hover:bg-bg hover:text-text'
-									>
-										<Trash2 size={15} />
-									</button>
-								</div>
 							</div>
 						);
-					})}
-				</div>
+					}}
+				/>
 			</section>
 		</div>
 	);
