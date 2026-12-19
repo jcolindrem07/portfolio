@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Award, ExternalLink, FileText, X } from 'lucide-react';
 import { resolveAssetUrl } from '../lib/supabase';
 import { getFlagComponent } from '../lib/flags';
-import { SectionHeading } from './SectionHeading';
 
 function isImageUrl(url) {
 	if (!url) return false;
@@ -13,17 +12,11 @@ function isImageUrl(url) {
 // Deliberately small — not a full <section>, since it's meant to sit
 // inside another section (Skills, in PortfolioHome) rather than have its
 // own scroll anchor and heading level.
-export function LanguagesList({ title, languages, labels = {} }) {
+export function LanguagesList({ languages, labels = {} }) {
 	const [preview, setPreview] = useState(null);
 
 	return (
 		<div className='mt-10'>
-			<SectionHeading
-				title={title}
-				count={languages.length}
-				level={3}
-				className='mb-4 text-sm font-semibold uppercase tracking-widest text-text-muted'
-			/>
 			<ul className='flex flex-wrap gap-4'>
 				{languages.map((language) => {
 					const resolvedFile = resolveAssetUrl(
@@ -35,7 +28,7 @@ export function LanguagesList({ title, languages, labels = {} }) {
 					return (
 						<li
 							key={language.index}
-							className='flex flex-col items-center gap-2 rounded-2xl border border-border bg-surface px-5 py-3.5 text-center text-sm'
+							className='flex h-40 w-48 shrink-0 flex-col items-center justify-between gap-2 rounded-2xl border border-border bg-surface px-4 py-3.5 text-center text-sm'
 						>
 							{FlagIcon && (
 								<FlagIcon

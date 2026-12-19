@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { SectionHeading } from './SectionHeading';
 import { SkillCard } from './SkillCard';
 
-const MAX_ROWS = 4;
+const MAX_ROWS = 3;
 
 function getColumnsForViewport() {
 	if (typeof window === 'undefined') return 6;
@@ -34,86 +35,127 @@ export function SkillsGrid({
 	skills = [],
 	previousLabel = 'Previous',
 	nextLabel = 'Next',
+	title,
 }) {
 	const cols = useGridColumns();
 	const pageSize = cols * MAX_ROWS;
 	const [page, setPage] = useState(0);
+	const [track, setTrack] = useState(null);
 
 	const totalPages = Math.max(1, Math.ceil(skills.length / pageSize));
 	const currentPage = Math.min(page, totalPages - 1);
-	const start = currentPage * pageSize;
-	const visibleSkills = skills.slice(start, start + pageSize);
 	const hasPagination = totalPages > 1;
+
+	useEffect(() => {
+		if (!track) return;
+		track.scrollTo({ left: 0 });
+	}, [cols, track]);
+
+	const goToPage = (nextPage) => {
+		if (!track) return;
+		const normalizedPage = (nextPage + totalPages) % totalPages;
+		track.scrollTo({
+			left: normalizedPage * track.clientWidth,
+			behavior: 'smooth',
+		});
+		setPage(normalizedPage);
+	};
 
 	return (
 		<div className='flex flex-col gap-4'>
-			<div className='flex items-center gap-2 sm:gap-4'>
+			<div className='mb-4 flex flex-wrap items-center justify-between gap-3'>
+				<SectionHeading
+					title={title}
+					count={skills.length}
+					className='mb-0 text-2xl font-bold'
+				/>
 				{hasPagination && (
-					<button
-						type='button'
-						onClick={() =>
-							setPage((prev) =>
-								Math.max(0, Math.min(prev, totalPages - 1) - 1),
-							)
-						}
-						disabled={currentPage === 0}
-						aria-label={previousLabel}
-						className='shrink-0 rounded-full border border-border bg-surface p-2 text-text transition hover:bg-accent hover:text-bg disabled:pointer-events-none disabled:opacity-35 sm:p-2.5'
-					>
-						<ChevronLeft size={20} />
-					</button>
-				)}
-
-				<div className='grid flex-1 grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6'>
-					{visibleSkills.map((skill) => (
-						<SkillCard
-							key={skill.id}
-							title={skill.title}
-							icon={skill.icon}
-						/>
-					))}
-				</div>
-
-				{hasPagination && (
-					<button
-						type='button'
-						onClick={() =>
-							setPage((prev) =>
-								Math.min(
-									totalPages - 1,
-									Math.min(prev, totalPages - 1) + 1,
-								),
-							)
-						}
-						disabled={currentPage >= totalPages - 1}
-						aria-label={nextLabel}
-						className='shrink-0 rounded-full border border-border bg-surface p-2 text-text transition hover:bg-accent hover:text-bg disabled:pointer-events-none disabled:opacity-35 sm:p-2.5'
-					>
-						<ChevronRight size={20} />
-					</button>
+					<div className='flex shrink-0 gap-2'>
+						<button
+							type='button'
+							onClick={() => goToPage(currentPage - 1)}
+							aria-label={previousLabel}
+							className='rounded-full border border-border bg-surface p-2 text-text transition hover:bg-accent hover:text-bg'
+						>
+							<ChevronLeft size={20} />
+						</button>
+						<button
+							type='button'
+							onClick={() => goToPage(currentPage + 1)}
+							aria-label={nextLabel}
+							className='rounded-full border border-border bg-surface p-2 text-text transition hover:bg-accent hover:text-bg'
+						>
+							<ChevronRight size={20} />
+						</button>
+					</div>
 				)}
 			</div>
 
-			{hasPagination && (
-				<div className='flex items-center justify-center gap-2'>
-					{Array.from({ length: totalPages }).map((_, idx) => (
-						<button
-							key={idx}
-							type='button'
-							onClick={() => setPage(idx)}
-							aria-label={`Page ${idx + 1}`}
-							aria-current={
-								idx === currentPage ? 'page' : undefined
-							}
-							className={`h-2 rounded-full transition-all ${
-								idx === currentPage
-									? 'w-6 bg-accent'
-									: 'w-2 bg-border hover:bg-text-muted'
-							}`}
-						/>
-					))}
+			<div>
+				<div
+					ref={setTrack}
+					onScroll={(event) => {
+						const slideWidth = event.currentTarget.clientWidth;
+						if (slideWidth > 0) {
+							setPage(
+								Math.min(
+									totalPages - 1,
+									Math.round(
+										event.currentTarget.scrollLeft /
+											slideWidth,
+									),
+								),
+							);
+						}
+					}}
+					className='skills-carousel-track flex min-w-0 snap-x snap-mandatory touch-pan-x overflow-x-auto scroll-smooth'
+				>
+					{Array.from({ length: totalPages }, (_, pageIndex) => {
+						const pageSkills = skills.slice(
+							pageIndex * pageSize,
+							(pageIndex + 1) * pageSize,
+						);
+
+						return (
+							<div
+								key={pageIndex}
+								className='w-full flex-none snap-start'
+							>
+								<div className='grid grid-cols-3 gap-4 sm:grid-cols-4 md:grid-cols-6'>
+									{pageSkills.map((skill) => (
+										<SkillCard
+											key={skill.id}
+											title={skill.title}
+											icon={skill.icon}
+										/>
+									))}
+								</div>
+							</div>
+						);
+					})}
 				</div>
-			)}
+
+				{hasPagination && (
+					<div className='mt-4 flex items-center justify-center gap-2'>
+						{Array.from({ length: totalPages }).map((_, idx) => (
+							<button
+								key={idx}
+								type='button'
+								onClick={() => goToPage(idx)}
+								aria-label={`Page ${idx + 1}`}
+								aria-current={
+									idx === currentPage ? 'page' : undefined
+								}
+								className={`h-2 rounded-full transition-all ${
+									idx === currentPage
+										? 'w-6 bg-accent'
+										: 'w-2 bg-border hover:bg-text-muted'
+								}`}
+							/>
+						))}
+					</div>
+				)}
+			</div>
 		</div>
 	);
 }

@@ -18,7 +18,7 @@ export function ProjectsGrid({
 			{projects.map((project) => (
 				<div
 					key={project.id}
-					className='w-[min(100%,24rem)] shrink-0 snap-start'
+					className='w-[min(100%,27rem)] shrink-0 snap-start'
 				>
 					<ProjectCard {...project} />
 				</div>

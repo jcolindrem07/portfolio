@@ -44,7 +44,8 @@ export default function PortfolioHome() {
 	const visibility = normalizeSectionVisibility(profile?.section_visibility);
 
 	const simpleName = profile?.simple_name || 'Joseph Colindres';
-	const heroRole = (isEs ? profile?.role_es : profile?.role_en) || t.hero.role;
+	const heroRole =
+		(isEs ? profile?.role_es : profile?.role_en) || t.hero.role;
 	const pageTitle =
 		(isEs ? profile?.page_title_es : profile?.page_title_en) ||
 		`${simpleName} | ${heroRole}`;
@@ -58,7 +59,8 @@ export default function PortfolioHome() {
 		(isEs ? profile?.about_title_es : profile?.about_title_en) ||
 		t.about.title;
 	const aboutBody =
-		(isEs ? profile?.about_body_es : profile?.about_body_en) || t.about.body;
+		(isEs ? profile?.about_body_es : profile?.about_body_en) ||
+		t.about.body;
 	const locationText =
 		(isEs ? profile?.location_es : profile?.location_en) || '';
 	const availabilityText =
@@ -109,27 +111,9 @@ export default function PortfolioHome() {
 				message={t.quickGuide.message}
 				dismissLabel={t.quickGuide.dismiss}
 			/>
-			<div className='flex flex-col md:flex-row'>
+			<div className='flex flex-col-reverse px-6 w-full pb-16 md:px-40 md:py-8 md:flex-row'>
 				{/* ---------- Hero ---------- */}
-				<section
-					className={`flex w-full flex-col justify-items-center gap-6 px-6 pb-16 pt-10 md:justify-start md:px-12 md:py-20 ${
-						visibility.about ? 'md:w-2/3' : 'mx-auto max-w-4xl'
-					}`}
-				>
-					<div className='mx-auto md:mx-0'>
-						{profileImageUrl ? (
-							<img
-								src={profileImageUrl}
-								alt={simpleName}
-								className='h-28 w-28 rounded-full border-2 border-border bg-surface object-cover shadow-sm sm:h-36 sm:w-36'
-							/>
-						) : (
-							<Monogram
-								className='h-28 w-28 text-text sm:h-36 sm:w-36'
-								label={simpleName}
-							/>
-						)}
-					</div>
+				<section className='flex w-full flex-col items-center justify-center gap-6 text-center md:items-start md:text-left md:w-2/3'>
 					<p className='text-center text-sm font-semibold uppercase tracking-widest text-text-muted md:text-start'>
 						{heroRole}
 					</p>
@@ -172,60 +156,115 @@ export default function PortfolioHome() {
 							</Button>
 						)}
 					</div>
-				</section>
-
-				{/* ---------- About ---------- */}
-				{visibility.about && (
-					<section
-						id='about'
-						className='w-full px-6 pb-16 pt-0 md:w-1/3 md:pl-6 md:pr-12 md:pt-20'
-					>
-						<h2 className='mb-4 text-2xl font-bold'>
-							{aboutTitle}
-						</h2>
-						<p className='leading-relaxed text-text-muted'>
-							{aboutBody}
-						</p>
-						<div className='mt-10'>
-							<h3 className='mb-4 text-sm font-semibold uppercase tracking-widest text-text-muted'>
-								{t.about.location_title}
-							</h3>
-							<div className='flex flex-wrap gap-3'>
-								{locationText && (
-									<span className='flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm'>
-										<MapPin size={18} />
-										<span className='font-semibold'>
-											{locationText}
-										</span>
-									</span>
-								)}
-
-								<span className='flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-sm'>
-									<MonitorSmartphone size={18} />
-									<span className='text-text-muted'>
-										{t.about.availability_title}:{' '}
-										<strong className='font-semibold'>
-											{availabilityText}
-										</strong>
+					{/* ---------- Location and Availavility ---------- */}
+					<section className='flex flex-col w-full px-6 pb-0 pt-7 justify-center items-center md:justify-start md:pr-12 md:pl-0 md:flex-row md:gap-5'>
+						<h3 className='text-sm font-semibold uppercase tracking-widest text-text-muted'>
+							{t.about.location_title}
+						</h3>
+						<div className='flex flex-nowrap gap-2 md:gap-3'>
+							{locationText && (
+								<span className='flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs md:gap-2 md:px-4 md:py-2 md:text-sm'>
+									<MapPin className='h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]' />
+									<span className='font-semibold'>
+										{locationText}
 									</span>
 								</span>
-							</div>
+							)}
+
+							<span className='flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1.5 text-xs md:gap-2 md:px-4 md:py-2 md:text-sm'>
+								<MonitorSmartphone className='h-4 w-4 shrink-0 md:h-[18px] md:w-[18px]' />
+								<span className='text-text-muted'>
+									<strong className='font-semibold'>
+										{availabilityText}
+									</strong>
+								</span>
+							</span>
 						</div>
 					</section>
-				)}
+				</section>
+
+				{/* ---------- Monogram container ---------- */}
+				<aside
+					id='monogram-container'
+					className='flex w-full justify-center px-6 pt-16 md:w-1/3 md:px-12 md:py-20'
+				>
+					{profileImageUrl ? (
+						<img
+							src={profileImageUrl}
+							alt={simpleName}
+							className='h-40 w-40 rounded-full border-2 border-border bg-surface object-cover shadow-sm sm:h-48 sm:w-48 md:h-96 md:w-96'
+						/>
+					) : (
+						<Monogram
+							className='h-40 w-40 text-text sm:h-48 sm:w-48 md:h-96 md:w-96'
+							label={simpleName}
+						/>
+					)}
+				</aside>
 			</div>
+
+			{/* ---------- About ---------- */}
+			{visibility.about && (
+				<section
+					id='about'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
+				>
+					<h2 className='mb-4 text-2xl font-bold'>{aboutTitle}</h2>
+					<p className='text-justify leading-relaxed text-text-muted'>
+						{aboutBody}
+					</p>
+				</section>
+			)}
+
+			{/* ---------- Projects ---------- */}
+			{visibility.projects && (
+				<section
+					id='projects'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
+				>
+					<ProjectsGrid
+						title={t.projects.title}
+						previousLabel={isEs ? 'Anterior' : 'Previous'}
+						nextLabel={isEs ? 'Siguiente' : 'Next'}
+						projects={visibleProjects.map((project) => ({
+							id: project.id,
+							title: isEs ? project.title_es : project.title_en,
+							description: isEs
+								? project.description_es
+								: project.description_en,
+							image: project.image_url,
+							imageAlt: isEs
+								? project.image_alt_es
+								: project.image_alt_en,
+							logo: project.logo_url,
+							logoAlt: isEs
+								? project.logo_alt_es
+								: project.logo_alt_en,
+							organization: isEs
+								? project.organization_es
+								: project.organization_en,
+							tags: project.tags || [],
+							live_url: project.live_url,
+							repo_url: project.repo_url,
+							galleryCount: (project.gallery_images || []).length,
+							hasVideo: Boolean(project.video_url),
+							hasDocument: Boolean(project.document_url),
+							viewDetailsLabel: t.projects.viewDetails,
+							liveDemoLabel: t.projects.liveDemo,
+							sourceCodeLabel: t.projects.sourceCode,
+						}))}
+					/>
+				</section>
+			)}
 
 			{/* ---------- Skills ---------- */}
 			{visibility.skills && (
 				<section
 					id='skills'
-					className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
 				>
-					<SectionHeading
-						title={t.skills.title}
-						count={visibleSkills.length}
-					/>
 					<SkillsGrid
+						title={t.skills.title}
 						skills={visibleSkills.map((skill) => ({
 							id: skill.id,
 							title: isEs ? skill.title_es : skill.title_en,
@@ -234,25 +273,31 @@ export default function PortfolioHome() {
 						previousLabel={isEs ? 'Anterior' : 'Previous'}
 						nextLabel={isEs ? 'Siguiente' : 'Next'}
 					/>
-					{visibility.languages && (
-						<LanguagesList
-							title={t.languages.title}
-							labels={t.languages}
-							languages={visibleLanguages.map((language) => ({
-								index: language.id,
-								name: isEs
-									? language.name_es
-									: language.name_en,
-								level: isEs
-									? language.level_es
-									: language.level_en,
-								certificateFileUrl:
-									language.certificate_file_url,
-								certificateUrl: language.certificate_url,
-								flagCode: language.flag_code,
-							}))}
-						/>
-					)}
+				</section>
+			)}
+
+			{/* ---------- Languages ---------- */}
+			{visibility.languages && (
+				<section
+					id='languages'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
+				>
+					<SectionHeading
+						title={t.languages.title}
+						count={visibleLanguages.length}
+					/>
+					<LanguagesList
+						title={t.languages.title}
+						labels={t.languages}
+						languages={visibleLanguages.map((language) => ({
+							index: language.id,
+							name: isEs ? language.name_es : language.name_en,
+							level: isEs ? language.level_es : language.level_en,
+							certificateFileUrl: language.certificate_file_url,
+							certificateUrl: language.certificate_url,
+							flagCode: language.flag_code,
+						}))}
+					/>
 				</section>
 			)}
 
@@ -260,7 +305,7 @@ export default function PortfolioHome() {
 			{visibility.experience && (
 				<section
 					id='experience'
-					className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
 				>
 					<SectionHeading
 						title={t.jobs.title}
@@ -278,7 +323,8 @@ export default function PortfolioHome() {
 								: job.start_date_en,
 							end_date: isEs ? job.end_date_es : job.end_date_en,
 							type: isEs ? job.type_es : job.type_en,
-							list: (isEs ? job.bullets_es : job.bullets_en) || [],
+							list:
+								(isEs ? job.bullets_es : job.bullets_en) || [],
 							image: job.image_url,
 							imageAlt: isEs
 								? job.image_alt_es
@@ -293,7 +339,7 @@ export default function PortfolioHome() {
 			{visibility.education && (
 				<section
 					id='education'
-					className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
 				>
 					<SectionHeading
 						title={t.education.title}
@@ -333,52 +379,11 @@ export default function PortfolioHome() {
 				</section>
 			)}
 
-			{/* ---------- Projects ---------- */}
-			{visibility.projects && (
-				<section
-					id='projects'
-					className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
-				>
-					<ProjectsGrid
-						title={t.projects.title}
-						previousLabel={isEs ? 'Anterior' : 'Previous'}
-						nextLabel={isEs ? 'Siguiente' : 'Next'}
-						projects={visibleProjects.map((project) => ({
-							id: project.id,
-							title: isEs ? project.title_es : project.title_en,
-							description: isEs
-								? project.description_es
-								: project.description_en,
-							image: project.image_url,
-							imageAlt: isEs
-								? project.image_alt_es
-								: project.image_alt_en,
-							logo: project.logo_url,
-							logoAlt: isEs
-								? project.logo_alt_es
-								: project.logo_alt_en,
-							organization: isEs
-								? project.organization_es
-								: project.organization_en,
-							tags: project.tags || [],
-							live_url: project.live_url,
-							repo_url: project.repo_url,
-							galleryCount: (project.gallery_images || []).length,
-							hasVideo: Boolean(project.video_url),
-							hasDocument: Boolean(project.document_url),
-							viewDetailsLabel: t.projects.viewDetails,
-							liveDemoLabel: t.projects.liveDemo,
-							sourceCodeLabel: t.projects.sourceCode,
-						}))}
-					/>
-				</section>
-			)}
-
 			{/* ---------- Certificates ---------- */}
 			{visibility.certificates && (
 				<section
 					id='certificates'
-					className='mx-auto max-w-6xl px-6 pb-16 md:px-12 md:py-16'
+					className='px-6 w-full pb-16 md:px-40 md:py-8'
 				>
 					<CertificatesGrid
 						previousLabel={isEs ? 'Anterior' : 'Previous'}

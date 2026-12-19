@@ -26,7 +26,7 @@ export const translations = {
 		about: {
 			title: 'About Me',
 			body: 'Systems Engineer with experience in web application development and software quality assurance (QA), including Front-End development and test automation as a Junior SDET. Experienced in working with technologies such as Angular, React, Next.js, and TypeScript, as well as designing and executing automated tests using Playwright and the BDD (Behavior-Driven Development) approach. Knowledgeable in databases, Agile methodologies, and CI/CD processes. Additional background in technical support and bilingual customer service, with a B2 level of English proficiency.',
-			location_title: 'Location',
+			location_title: 'Location & Availability',
 			availability_title: 'Availability',
 			availability: 'Remote / On-site',
 		},
@@ -125,7 +125,7 @@ export const translations = {
 		about: {
 			title: 'Sobre mí',
 			body: 'Ingeniero en Sistemas con experiencia en desarrollo de aplicaciones web y aseguramiento de calidad de software (QA), incluyendo desarrollo Front-End y automatización de pruebas en el rol de SDET Jr. Experiencia trabajando con tecnologías como Angular, React, Next.js y TypeScript, así como en diseño y ejecución de pruebas automatizadas con Playwright bajo el enfoque BDD. Conocimientos en bases de datos, metodologías ágiles y procesos de CI/CD. Trayectoria complementaria en soporte técnico y servicio al cliente bilingüe, con nivel de inglés B2.',
-			location_title: 'Ubicación',
+			location_title: 'Ubicación y Disponibilidad',
 			availability_title: 'Disponibilidad',
 			availability: 'Remoto / Presencial',
 		},

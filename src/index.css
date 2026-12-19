@@ -28,3 +28,11 @@
 	--color-accent-hover: #b8c294; /* lighter still, for hover feedback */
 	--color-border: #354024; /* Kombu Green — subtle dividers on dark bg */
 }
+
+.skills-carousel-track {
+	scrollbar-width: none;
+}
+
+.skills-carousel-track::-webkit-scrollbar {
+	display: none;
+}

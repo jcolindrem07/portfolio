@@ -36,7 +36,7 @@ export function ProjectCard({
 	const detailHref = `/projects/${id}`;
 
 	return (
-		<div className='flex h-full flex-col gap-3 rounded-2xl border border-border bg-surface p-6'>
+		<div className='flex h-[35rem] flex-col gap-2.5 rounded-2xl border border-border bg-surface p-5'>
 			<Link
 				to={detailHref}
 				className='group block overflow-hidden rounded-lg'
@@ -45,38 +45,39 @@ export function ProjectCard({
 					<img
 						src={resolvedImage}
 						alt={imageAlt}
-						className='mb-2 aspect-video w-full rounded-lg object-cover transition duration-300 group-hover:scale-[1.02]'
+						className='mb-2 aspect-[16/7] w-full rounded-lg object-cover transition duration-300 group-hover:scale-[1.02]'
 						loading='lazy'
 					/>
 				) : (
-					<div className='mb-2 flex aspect-video w-full items-center justify-center rounded-lg bg-bg text-text-muted/65'>
+					<div className='mb-2 flex aspect-[16/7] w-full items-center justify-center rounded-lg bg-bg text-text-muted/65'>
 						<Monogram className='h-20 w-20' />
 					</div>
 				)}
 			</Link>
 
-			{resolvedLogo && (
-				<div className='flex items-center gap-2'>
+			<div className='flex min-h-14 items-center gap-3'>
+				{resolvedLogo && (
 					<img
 						src={resolvedLogo}
-						alt={logoAlt}
-						className='h-5 w-auto object-contain'
+						alt={logoAlt || `${title} logo`}
+						className='h-10 w-10 shrink-0 rounded-lg bg-bg p-1 object-contain'
 					/>
-					<span className='text-xs text-text-muted'>{logoAlt}</span>
+				)}
+				<div className='min-w-0'>
+					{organization && (
+						<p className='line-clamp-1 text-xs font-medium text-text-muted'>
+							{organization}
+						</p>
+					)}
+					<Link to={detailHref} className='hover:opacity-80'>
+						<h3 className='line-clamp-2 text-lg font-bold leading-tight'>
+							{title}
+						</h3>
+					</Link>
 				</div>
-			)}
+			</div>
 
-			{organization && (
-				<p className='text-xs font-medium text-text-muted'>
-					{organization}
-				</p>
-			)}
-
-			<Link to={detailHref} className='hover:opacity-80'>
-				<h3 className='text-lg font-bold'>{title}</h3>
-			</Link>
-
-			<p className='text-sm leading-relaxed text-text-muted'>
+			<p className='line-clamp-3 text-sm leading-relaxed text-text-muted'>
 				{description}
 			</p>
 
@@ -100,7 +101,7 @@ export function ProjectCard({
 				</div>
 			)}
 
-			<div className='mt-auto flex flex-wrap gap-2 pt-2'>
+			<div className='mt-auto flex max-h-14 flex-wrap gap-2 overflow-hidden pt-2'>
 				{tags.map((tag) => (
 					<span
 						key={tag}

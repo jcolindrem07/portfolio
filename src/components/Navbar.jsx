@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Sun, Moon, ShieldCheck } from 'lucide-react';
+import { Sun, Moon, ShieldCheck, Menu, X } from 'lucide-react';
 import { useDarkMode } from '../hooks/useDarkMode';
 import { useLanguage } from '../lang/LanguageContext';
 import { usePortfolio } from '../context/portfolioStore';
@@ -14,6 +14,7 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 	const { profile } = usePortfolio();
 	const location = useLocation();
 	const [hasAdminSession, setHasAdminSession] = useState(false);
+	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	const visibility = normalizeSectionVisibility(profile?.section_visibility);
 	const isAdminRoute = location.pathname.startsWith('/admin');
@@ -64,6 +65,11 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{t.nav.about}
 						</a>
 					)}
+					{visibility.projects && (
+						<a href='#projects' className='hover:opacity-70'>
+							{t.nav.projects}
+						</a>
+					)}
 					{visibility.skills && (
 						<a href='#skills' className='hover:opacity-70'>
 							{t.nav.skills}
@@ -77,11 +83,6 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 					{visibility.education && (
 						<a href='#education' className='hover:opacity-70'>
 							{t.nav.education}
-						</a>
-					)}
-					{visibility.projects && (
-						<a href='#projects' className='hover:opacity-70'>
-							{t.nav.projects}
 						</a>
 					)}
 					{visibility.certificates && (
@@ -114,7 +115,7 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 					type='button'
 					onClick={toggle}
 					aria-label='Toggle dark mode'
-					className='rounded-full p-2 transition hover:opacity-70'
+					className='hidden rounded-full p-2 transition hover:opacity-70 md:inline-flex'
 				>
 					{isDark ? <Sun size={20} /> : <Moon size={20} />}
 				</button>
@@ -122,11 +123,129 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 					type='button'
 					onClick={toggleLang}
 					aria-label='Toggle language'
-					className='text-sm font-semibold hover:opacity-70'
+					className='hidden text-sm font-semibold hover:opacity-70 md:inline-flex'
 				>
 					{lang === 'en' ? 'ES' : 'EN'}
 				</button>
 			</div>
+
+			{showNavLinks && (
+				<div className='fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden'>
+					{mobileMenuOpen && (
+						<nav
+							aria-label={t.nav.menu || 'Navigation'}
+							className='grid grid-cols-2 gap-1 border-b border-border p-3 text-sm font-medium'
+						>
+							{visibility.about && (
+								<a
+									href='#about'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.about}
+								</a>
+							)}
+							{visibility.skills && (
+								<a
+									href='#skills'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.skills}
+								</a>
+							)}
+							{visibility.experience && (
+								<a
+									href='#experience'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.experience}
+								</a>
+							)}
+							{visibility.education && (
+								<a
+									href='#education'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.education}
+								</a>
+							)}
+							{visibility.projects && (
+								<a
+									href='#projects'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.projects}
+								</a>
+							)}
+							{visibility.certificates && (
+								<a
+									href='#certificates'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.certificates}
+								</a>
+							)}
+							{visibility.contact && (
+								<a
+									href='#contact'
+									onClick={() => setMobileMenuOpen(false)}
+									className='rounded-lg px-3 py-2 hover:bg-bg'
+								>
+									{t.nav.contact}
+								</a>
+							)}
+						</nav>
+					)}
+					<div className='flex h-14 items-center justify-between px-6'>
+						<button
+							type='button'
+							onClick={() =>
+								setMobileMenuOpen((isOpen) => !isOpen)
+							}
+							aria-expanded={mobileMenuOpen}
+							aria-label={
+								mobileMenuOpen
+									? t.nav.closeMenu || 'Close navigation'
+									: t.nav.openMenu || 'Open navigation'
+							}
+							className='rounded-full p-2 transition hover:bg-bg'
+						>
+							{mobileMenuOpen ? (
+								<X size={21} />
+							) : (
+								<Menu size={21} />
+							)}
+						</button>
+						<div className='flex items-center gap-5'>
+							<button
+								type='button'
+								onClick={toggle}
+								aria-label='Toggle dark mode'
+								className='rounded-full p-2 transition hover:bg-bg'
+							>
+								{isDark ? (
+									<Sun size={20} />
+								) : (
+									<Moon size={20} />
+								)}
+							</button>
+							<button
+								type='button'
+								onClick={toggleLang}
+								aria-label='Toggle language'
+								className='text-sm font-semibold hover:opacity-70'
+							>
+								{lang === 'en' ? 'ES' : 'EN'}
+							</button>
+						</div>
+					</div>
+				</div>
+			)}
 		</header>
 	);
 }
