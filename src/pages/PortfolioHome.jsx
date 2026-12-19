@@ -13,6 +13,7 @@ import { useToast } from '../context/toastStore';
 import { resolveAssetUrl } from '../lib/supabase';
 import { normalizeSectionVisibility } from '../lib/portfolioService';
 import { downloadWithToast } from '../lib/downloadFile';
+import { scrollToSection } from '../lib/scrollToSection';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { Button } from '../components/Button';
@@ -89,10 +90,7 @@ export default function PortfolioHome() {
 	useEffect(() => {
 		if (!location.hash) return;
 		const id = location.hash.slice(1);
-		const target = document.getElementById(id);
-		if (target) {
-			target.scrollIntoView({ behavior: 'smooth' });
-		}
+		scrollToSection(id);
 	}, [location.hash]);
 
 	const handleResumeDownload = () => {

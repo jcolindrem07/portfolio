@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sun, Moon, ShieldCheck, Menu, X } from 'lucide-react';
 import { useDarkMode } from '../hooks/useDarkMode';
 import { useLanguage } from '../lang/LanguageContext';
 import { usePortfolio } from '../context/portfolioStore';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { normalizeSectionVisibility } from '../lib/portfolioService';
+import { scrollToSection } from '../lib/scrollToSection';
 import { Monogram } from './Monogram';
 
 export function Navbar({ showNavLinks = true, extraActions = null }) {
@@ -13,11 +14,42 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 	const { lang, toggleLang, t } = useLanguage();
 	const { profile } = usePortfolio();
 	const location = useLocation();
+	const navigate = useNavigate();
 	const [hasAdminSession, setHasAdminSession] = useState(false);
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
 	const visibility = normalizeSectionVisibility(profile?.section_visibility);
 	const isAdminRoute = location.pathname.startsWith('/admin');
+
+	const handleSectionNavigation = (event, id) => {
+		if (
+			event.button !== 0 ||
+			event.metaKey ||
+			event.ctrlKey ||
+			event.shiftKey ||
+			event.altKey
+		) {
+			return;
+		}
+
+		event.preventDefault();
+		setMobileMenuOpen(false);
+
+		const hash = `#${id}`;
+		if (location.hash === hash) {
+			scrollToSection(id);
+			return;
+		}
+
+		navigate(
+			{
+				pathname: location.pathname,
+				search: location.search,
+				hash,
+			},
+			{ preventScrollReset: true },
+		);
+	};
 
 	useEffect(() => {
 		if (!isSupabaseConfigured || !supabase || isAdminRoute) return;
@@ -61,37 +93,79 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 			{showNavLinks && (
 				<nav className='hidden gap-6 text-sm font-medium md:flex lg:gap-8'>
 					{visibility.about && (
-						<a href='#about' className='hover:opacity-70'>
+						<a
+							href='#about'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'about')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.about}
 						</a>
 					)}
 					{visibility.projects && (
-						<a href='#projects' className='hover:opacity-70'>
+						<a
+							href='#projects'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'projects')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.projects}
 						</a>
 					)}
 					{visibility.skills && (
-						<a href='#skills' className='hover:opacity-70'>
+						<a
+							href='#skills'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'skills')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.skills}
 						</a>
 					)}
 					{visibility.experience && (
-						<a href='#experience' className='hover:opacity-70'>
+						<a
+							href='#experience'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'experience')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.experience}
 						</a>
 					)}
 					{visibility.education && (
-						<a href='#education' className='hover:opacity-70'>
+						<a
+							href='#education'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'education')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.education}
 						</a>
 					)}
 					{visibility.certificates && (
-						<a href='#certificates' className='hover:opacity-70'>
+						<a
+							href='#certificates'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'certificates')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.certificates}
 						</a>
 					)}
 					{visibility.contact && (
-						<a href='#contact' className='hover:opacity-70'>
+						<a
+							href='#contact'
+							onClick={(event) =>
+								handleSectionNavigation(event, 'contact')
+							}
+							className='hover:opacity-70'
+						>
 							{t.nav.contact}
 						</a>
 					)}
@@ -139,7 +213,9 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.about && (
 								<a
 									href='#about'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(event, 'about')
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.about}
@@ -148,7 +224,9 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.skills && (
 								<a
 									href='#skills'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(event, 'skills')
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.skills}
@@ -157,7 +235,12 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.experience && (
 								<a
 									href='#experience'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(
+											event,
+											'experience',
+										)
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.experience}
@@ -166,7 +249,12 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.education && (
 								<a
 									href='#education'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(
+											event,
+											'education',
+										)
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.education}
@@ -175,7 +263,12 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.projects && (
 								<a
 									href='#projects'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(
+											event,
+											'projects',
+										)
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.projects}
@@ -184,7 +277,12 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.certificates && (
 								<a
 									href='#certificates'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(
+											event,
+											'certificates',
+										)
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.certificates}
@@ -193,7 +291,12 @@ export function Navbar({ showNavLinks = true, extraActions = null }) {
 							{visibility.contact && (
 								<a
 									href='#contact'
-									onClick={() => setMobileMenuOpen(false)}
+									onClick={(event) =>
+										handleSectionNavigation(
+											event,
+											'contact',
+										)
+									}
 									className='rounded-lg px-3 py-2 hover:bg-bg'
 								>
 									{t.nav.contact}
